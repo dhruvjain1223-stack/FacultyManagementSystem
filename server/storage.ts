@@ -41,6 +41,7 @@ export interface IStorage {
   getFacultyWithDetails(id: string): Promise<any>;
   createFaculty(faculty: InsertFaculty): Promise<Faculty>;
   updateFaculty(id: string, updates: Partial<InsertFaculty>): Promise<Faculty | undefined>;
+  deleteFaculty(id: string): Promise<boolean>;
   getFacultyByDepartment(departmentId: string): Promise<Faculty[]>;
 
   // Department methods
@@ -48,6 +49,7 @@ export interface IStorage {
   getAllDepartments(): Promise<Department[]>;
   createDepartment(department: InsertDepartment): Promise<Department>;
   updateDepartment(id: string, updates: Partial<InsertDepartment>): Promise<Department | undefined>;
+  deleteDepartment(id: string): Promise<boolean>;
 
   // Course methods
   getCourse(id: string): Promise<Course | undefined>;
@@ -56,6 +58,7 @@ export interface IStorage {
   getCoursesByDepartment(departmentId: string): Promise<Course[]>;
   createCourse(course: InsertCourse): Promise<Course>;
   updateCourse(id: string, updates: Partial<InsertCourse>): Promise<Course | undefined>;
+  deleteCourse(id: string): Promise<boolean>;
 
   // Document methods
   getDocument(id: string): Promise<Document | undefined>;
@@ -63,6 +66,7 @@ export interface IStorage {
   getAllDocuments(): Promise<Document[]>;
   createDocument(document: InsertDocument): Promise<Document>;
   updateDocument(id: string, updates: Partial<InsertDocument>): Promise<Document | undefined>;
+  deleteDocument(id: string): Promise<boolean>;
 
   // Notification methods
   getNotification(id: string): Promise<Notification | undefined>;
@@ -79,6 +83,7 @@ export interface IStorage {
   getAllLeaveRequests(): Promise<LeaveRequest[]>;
   createLeaveRequest(leaveRequest: InsertLeaveRequest): Promise<LeaveRequest>;
   updateLeaveRequest(id: string, updates: Partial<InsertLeaveRequest>): Promise<LeaveRequest | undefined>;
+  deleteLeaveRequest(id: string): Promise<boolean>;
 
   // Analytics methods
   getFacultyCount(): Promise<number>;
@@ -182,6 +187,11 @@ export class DatabaseStorage implements IStorage {
     return await db.select().from(faculty).where(eq(faculty.departmentId, departmentId));
   }
 
+  async deleteFaculty(id: string): Promise<boolean> {
+    const [deleted] = await db.delete(faculty).where(eq(faculty.id, id)).returning();
+    return !!deleted;
+  }
+
   // Department methods
   async getDepartment(id: string): Promise<Department | undefined> {
     const [department] = await db.select().from(departments).where(eq(departments.id, id));
@@ -207,6 +217,11 @@ export class DatabaseStorage implements IStorage {
       .where(eq(departments.id, id))
       .returning();
     return department || undefined;
+  }
+
+  async deleteDepartment(id: string): Promise<boolean> {
+    const [deleted] = await db.delete(departments).where(eq(departments.id, id)).returning();
+    return !!deleted;
   }
 
   // Course methods
@@ -244,6 +259,11 @@ export class DatabaseStorage implements IStorage {
     return course || undefined;
   }
 
+  async deleteCourse(id: string): Promise<boolean> {
+    const [deleted] = await db.delete(courses).where(eq(courses.id, id)).returning();
+    return !!deleted;
+  }
+
   // Document methods
   async getDocument(id: string): Promise<Document | undefined> {
     const [document] = await db.select().from(documents).where(eq(documents.id, id));
@@ -273,6 +293,11 @@ export class DatabaseStorage implements IStorage {
       .where(eq(documents.id, id))
       .returning();
     return document || undefined;
+  }
+
+  async deleteDocument(id: string): Promise<boolean> {
+    const [deleted] = await db.delete(documents).where(eq(documents.id, id)).returning();
+    return !!deleted;
   }
 
   // Notification methods
@@ -360,6 +385,11 @@ export class DatabaseStorage implements IStorage {
       .where(eq(leaveRequests.id, id))
       .returning();
     return leaveRequest || undefined;
+  }
+
+  async deleteLeaveRequest(id: string): Promise<boolean> {
+    const [deleted] = await db.delete(leaveRequests).where(eq(leaveRequests.id, id)).returning();
+    return !!deleted;
   }
 
   // Analytics methods
